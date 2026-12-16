@@ -1,0 +1,58 @@
+JGNEST FINAL WEBSITE — CLOUDFLARE PAGES + D1
+
+WHAT IS INCLUDED
+- Public luxury product website with your supplied locket photo.
+- Public certificate verification (no public login).
+- Private owner-only admin login.
+- 1,000 pre-created certificate serials: JGN-FL-000001 to JGN-FL-001000.
+- Admin can generate one additional card only when clicking GENERATE NEW CARD.
+- Product add, certificate status, CSV export, simple print card.
+- WhatsApp enquiry to 9395928830.
+
+IMPORTANT
+This is a deployable project, not a live website yet. A static HTML file cannot securely protect admin data or provide trusted shared verification. Deploy the whole folder as a Cloudflare Pages project and create the D1 database as below. Do not upload only index.html.
+
+DEPLOY STEPS
+1. Create/login to https://dash.cloudflare.com/
+2. Workers & Pages -> Create -> Pages -> Connect to Git (recommended) OR upload assets for static-only.
+   IMPORTANT: because this project has Pages Functions, use Git integration or Wrangler deployment; a simple drag-and-drop static upload may not deploy Functions.
+3. Easiest from laptop:
+   - Install Node.js LTS from https://nodejs.org/
+   - Open Terminal/Command Prompt in this folder.
+   - Run: npm install -g wrangler
+   - Run: npx wrangler login
+   - Create D1: npx wrangler d1 create jgnest-db
+   - Copy the database_id from output into wrangler.toml.
+   - Run: npx wrangler d1 execute jgnest-db --remote --file=schema.sql
+   - Run: npx wrangler d1 execute jgnest-db --remote --file=seed-1000.sql
+   - Set secrets:
+       npx wrangler pages secret put ADMIN_PASSWORD --project-name jgnest
+       npx wrangler pages secret put AUTH_SECRET --project-name jgnest
+     Enter a strong unique password and a separate long random secret when prompted.
+   - Deploy: npx wrangler pages deploy . --project-name jgnest
+4. Cloudflare gives a free address like https://jgnest.pages.dev (if available).
+5. Test /, /admin.html, and a sample ID JGN-FL-000001.
+
+D1 BINDING
+After creating the Pages project, open Settings -> Functions -> D1 database bindings.
+Add binding:
+  Variable name: DB
+  D1 database: jgnest-db
+Save and redeploy.
+
+CUSTOM DOMAIN
+No custom domain is required. The free pages.dev subdomain is used. Availability of exact name jgnest.pages.dev is subject to Cloudflare.
+
+ADMIN
+Open https://YOUR-SITE.pages.dev/admin.html
+Login with ADMIN_PASSWORD you set. Only owner login is exposed. Public users have no login.
+Do not share the password. Use a strong password.
+
+CERTIFICATE CLAIMS
+This is a JGNEST product authenticity certificate. It is NOT a third-party gemstone laboratory report, silver purity assay, or independent lab certification. Only display lab-tested/925 claims if supported by actual report evidence.
+
+CARD PRINT
+Admin can print a simple 85.6 x 54 mm card. Before mass printing, test one card on your printer. The QR card design can be further polished after live deployment; each QR must point to the deployed site's /verify.html?id=SERIAL URL.
+
+LIMITATION
+Current starter card print is simple front-side print; QR codes are not embedded in the print template yet. The live verification page is functional by entering the serial or opening its URL. Do not mass print QR cards until QR image rendering is added and tested against the final live domain.
