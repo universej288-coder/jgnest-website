@@ -1,26 +1,499 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JGNEST Owner Admin</title><style>
-body{margin:0;background:#f3f4f6;color:#182434;font-family:Arial,sans-serif}header{background:#071526;color:white;padding:20px 5%;display:flex;justify-content:space-between}main{max-width:1050px;margin:30px auto;padding:0 18px}.panel{background:white;border-radius:12px;padding:22px;margin:16px 0;box-shadow:0 5px 25px #0000000a}input,select{padding:12px;border:1px solid #cbd5e1;border-radius:6px;margin:5px;max-width:100%}button{padding:12px 16px;background:#c9a65e;color:#111;border:0;border-radius:5px;font-weight:bold;cursor:pointer;margin:5px}.danger{background:#9b2635;color:white}.hidden{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.stat{background:#0b2036;color:white;padding:18px;border-radius:10px}.stat strong{font-size:28px;display:block}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left}.msg{padding:10px;background:#fff7dd;border-radius:6px}a{color:#174d7b}
-</style></head><body><header><b>JGNEST® OWNER ADMIN</b><a href="/" style="color:white">View Website</a></header><main>
-<div id="login" class="panel"><h2>Owner Login</h2><p>Private access for JGNEST owner only.</p><input id="pw" type="password" placeholder="Admin password"><button onclick="login()">LOGIN</button><div id="loginmsg"></div></div>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JGNEST Owner Admin</title>
+
+<style>
+body{margin:0;background:#f3f4f6;color:#182434;font-family:Arial}
+header{background:#071526;color:white;padding:20px 5%;display:flex;justify-content:space-between}
+main{max-width:1050px;margin:30px auto;padding:0 18px}
+.panel{background:white;border-radius:12px;padding:22px;margin:16px 0;box-shadow:0 5px 25px #0000000a}
+input,select{padding:12px;border:1px solid #cbd5e1;border-radius:6px;margin:5px;max-width:100%}
+button{padding:12px 16px;background:#c9a65e;color:#111;border:0;border-radius:5px;font-weight:bold;cursor:pointer;margin:5px}
+.danger{background:#9b2635;color:white}
+.hidden{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.stat{background:#0b2036;color:white;padding:18px;border-radius:10px}
+.stat strong{font-size:28px;display:block}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left}
+.msg{padding:10px;background:#fff7dd;border-radius:6px}
+a{color:#174d7b}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.photo{border:1px solid #e5e7eb;border-radius:8px;padding:10px;overflow:hidden}
+.photo img{width:100%;height:120px;object-fit:cover;background:#eee}
+.photo small{display:block;overflow-wrap:anywhere;margin:6px 0}
+.hint{color:#64748b;font-size:13px}
+</style>
+</head>
+
+<body>
+
+<header>
+<b>JGNEST® OWNER ADMIN</b>
+<a href="/" style="color:white">View Website</a>
+</header>
+
+<main>
+
+<div id="login" class="panel">
+<h2>Owner Login</h2>
+<p>Private access for JGNEST owner only.</p>
+<input id="pw" type="password" placeholder="Admin password">
+<button onclick="login()">LOGIN</button>
+<div id="loginmsg"></div>
+</div>
+
 <div id="app" class="hidden">
-<div class="grid"><div class="stat"><strong id="total">—</strong>Total Certificates</div><div class="stat"><strong id="avail">—</strong>Available</div><div class="stat"><strong id="issued">—</strong>Issued</div><div class="stat"><strong id="revoked">—</strong>Revoked</div></div>
-<div class="panel"><h2>Generate One New Certificate</h2><p>Only generates a card when you click. Serial number is assigned by the database.</p><select id="prod"></select><button onclick="generate()">GENERATE NEW CARD</button><button onclick="printAvailable()">PRINT AVAILABLE CARDS</button><div id="newcard"></div></div>
-<div class="panel"><h2>Product Management</h2><input id="pname" placeholder="New product name"><input id="pprice" placeholder="Price (optional)"><input id="pdesc" placeholder="Description"><button onclick="addProduct()">ADD PRODUCT</button><div id="products"></div></div>
-<div class="panel"><h2>Certificate Register</h2><button onclick="load()">REFRESH LIST</button><button onclick="csv()">EXPORT CSV</button><div class="tablewrap"><table><thead><tr><th>Serial</th><th>Product</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div></div>
-<button class="danger" onclick="logout()">LOGOUT</button></div></main>
+
+<div class="grid">
+<div class="stat"><strong id="total">—</strong>Total Certificates</div>
+<div class="stat"><strong id="avail">—</strong>Available</div>
+<div class="stat"><strong id="issued">—</strong>Issued</div>
+<div class="stat"><strong id="revoked">—</strong>Revoked</div>
+</div>
+
+<div class="panel">
+<h2>Generate One New Certificate</h2>
+<p>Only generates a card when you click. Serial number is assigned by the database.</p>
+<select id="prod"></select>
+<button onclick="generate()">GENERATE NEW CARD</button>
+<button onclick="printAvailable()">PRINT AVAILABLE CARDS</button>
+<div id="newcard"></div>
+</div>
+
+<div class="panel">
+<h2>Photo Manager</h2>
+<p>Admin Panel-ৰ পৰাই ছবি Upload, Replace আৰু Delete কৰিব পাৰিবা।</p>
+
+<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+
+<button onclick="uploadPhoto()">UPLOAD / REPLACE PHOTO</button>
+
+<p class="hint">
+সৰ্বাধিক 5 MB। পুৰণি ছবি সলনি কৰিবলৈ একেই filename ব্যৱহাৰ কৰিবা।
+JPG, PNG, WEBP, GIF সমৰ্থিত।
+</p>
+
+<div id="photomsg" class="hint"></div>
+<div id="photolist" class="photos"></div>
+
+<button onclick="loadPhotos()">REFRESH PHOTOS</button>
+</div>
+
+<div class="panel">
+<h2>Product Management</h2>
+<input id="pname" placeholder="New product name">
+<input id="pprice" placeholder="Price (optional)">
+<input id="pdesc" placeholder="Description">
+<button onclick="addProduct()">ADD PRODUCT</button>
+<div id="products"></div>
+</div>
+
+<div class="panel">
+<h2>Certificate Register</h2>
+<button onclick="load()">REFRESH LIST</button>
+<button onclick="csv()">EXPORT CSV</button>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Serial</th>
+<th>Product</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</div>
+
+<button class="danger" onclick="logout()">LOGOUT</button>
+
+</div>
+</main>
+
 <script>
 let cards=[],products=[];
-async function api(path,opt={}){let r=await fetch('/api/'+path,{...opt,headers:{'content-type':'application/json',...(opt.headers||{})}});let d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d}
-async function login(){try{await api('login',{method:'POST',body:JSON.stringify({password:document.getElementById('pw').value})});document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');await load()}catch(e){document.getElementById('loginmsg').textContent=e.message}}
-async function logout(){await api('logout',{method:'POST'});location.reload()}
-async function load(){try{products=await api('admin/products');cards=await api('admin/cards');let counts={available:0,issued:0,revoked:0};cards.forEach(c=>counts[c.status]=(counts[c.status]||0)+1);document.getElementById('total').textContent=cards.length;document.getElementById('avail').textContent=counts.available||0;document.getElementById('issued').textContent=counts.issued||0;document.getElementById('revoked').textContent=counts.revoked||0;document.getElementById('prod').innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');document.getElementById('products').innerHTML=products.map(p=>`<p>${esc(p.name)} ${p.price?'— '+esc(p.price):''}</p>`).join('');document.getElementById('rows').innerHTML=cards.map(c=>`<tr><td>${esc(c.serial)}</td><td>${esc(c.product_name)}</td><td>${esc(c.status)}</td><td><select id="s-${c.serial}"><option>available</option><option>issued</option><option>revoked</option></select><button onclick="status('${c.serial}')">Save</button></td></tr>`).join('')}catch(e){alert(e.message)}}
-async function generate(){try{let d=await api('admin/generate',{method:'POST',body:JSON.stringify({productId:+document.getElementById('prod').value})});let link=location.origin+'/verify.html?id='+d.serial;document.getElementById('newcard').innerHTML=`<div class="msg"><h3>New card generated: ${esc(d.serial)}</h3><p>Verification URL: <a href="/?id=${encodeURIComponent(d.serial)}">${esc(link)}</a></p><button onclick="printCard('${d.serial}')">PRINT CARD</button></div>`;await load()}catch(e){alert(e.message)}}
-function printCard(serial){printCards([serial])}
-function printAvailable(){let available=cards.filter(c=>c.status==='available').map(c=>c.serial);if(!available.length){alert('No available cards to print');return}if(!confirm('Print '+available.length+' available cards?'))return;printCards(available)}
-function printCards(serials){let w=window.open('','_blank');if(!w){alert('Allow pop-ups for printing');return}let html=serials.map((serial,i)=>`<div class="card"><div><b class="gold">JGNEST®</b><div class="small">CERTIFICATE OF AUTHENTICITY</div></div><div><b>SILVER FLUORITE LOCKET</b><div class="small">JGNEST PRODUCT AUTHENTICITY CERTIFICATE</div></div><div class="bottom"><div><b>${serial}</b><div class="small">Scan to verify</div></div><div id="qr${i}" class="qr"></div></div></div>`).join('');w.document.write(`<html><head><title>JGNEST Certificate Cards</title><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><style>@page{size:A4;margin:10mm}body{margin:0;font-family:Arial}.sheet{display:grid;grid-template-columns:repeat(2,85.6mm);grid-auto-rows:54mm;gap:5mm;justify-content:center}.card{width:85.6mm;height:54mm;box-sizing:border-box;padding:4mm;background:#071526;color:white;border:1mm solid #c9a65e;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid}.gold{color:#d7b56d}.small{font-size:7pt;margin-top:2mm}.bottom{display:flex;justify-content:space-between;align-items:end}.qr{background:white;padding:2mm;width:20mm;height:20mm}.qr img{width:100%;height:100%}@media print{.card{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><div class="sheet">${html}</div><script>let ids=${JSON.stringify(serials)};ids.forEach((s,i)=>new QRCode(document.getElementById('qr'+i),{text:location.origin+'/verify.html?id='+s,width:76,height:76}));setTimeout(()=>window.print(),1200)<\/script></body></html>`);w.document.close()}
-async function addProduct(){try{await api('admin/products',{method:'POST',body:JSON.stringify({name:document.getElementById('pname').value,price:document.getElementById('pprice').value,description:document.getElementById('pdesc').value})});document.getElementById('pname').value='';await load()}catch(e){alert(e.message)}}
-async function status(serial){try{await api('admin/card/'+serial,{method:'POST',body:JSON.stringify({status:document.getElementById('s-'+serial).value})});await load()}catch(e){alert(e.message)}}
-function csv(){let rows=[['Serial','Product','Status'],...cards.map(c=>[c.serial,c.product_name,c.status])];let blob=new Blob([rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\n')],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='JGNEST-certificates.csv';a.click()}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-api('admin/me').then(()=>{document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');load()}).catch(()=>{});
-</script></body></html>
+
+async function api(path,opt={}){
+let r=await fetch('/api/'+path,{
+...opt,
+headers:{
+'content-type':'application/json',
+...(opt.headers||{})
+}
+});
+let d=await r.json();
+if(!r.ok)throw Error(d.error||'Request failed');
+return d;
+}
+
+function esc(s){
+return String(s??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+}
+
+async function login(){
+try{
+await api('login',{
+method:'POST',
+body:JSON.stringify({
+password:document.getElementById('pw').value
+})
+});
+document.getElementById('login').classList.add('hidden');
+document.getElementById('app').classList.remove('hidden');
+await load();
+await loadPhotos();
+}catch(e){
+document.getElementById('loginmsg').textContent=e.message;
+}
+}
+
+async function logout(){
+await api('logout',{method:'POST'});
+location.reload();
+}
+
+async function load(){
+try{
+products=await api('admin/products');
+cards=await api('admin/cards');
+
+let c={available:0,issued:0,revoked:0};
+
+cards.forEach(x=>c[x.status]=(c[x.status]||0)+1);
+
+document.getElementById('total').textContent=cards.length;
+document.getElementById('avail').textContent=c.available||0;
+document.getElementById('issued').textContent=c.issued||0;
+document.getElementById('revoked').textContent=c.revoked||0;
+
+document.getElementById('prod').innerHTML=products.map(p=>
+`<option value="${p.id}">${esc(p.name)}</option>`
+).join('');
+
+document.getElementById('products').innerHTML=products.map(p=>
+`<p>${esc(p.name)} ${p.price?'— '+esc(p.price):''}</p>`
+).join('');
+
+document.getElementById('rows').innerHTML=cards.map(x=>
+`<tr>
+<td>${esc(x.serial)}</td>
+<td>${esc(x.product_name)}</td>
+<td>${esc(x.status)}</td>
+<td>
+<select id="s-${x.serial}">
+<option>available</option>
+<option>issued</option>
+<option>revoked</option>
+</select>
+<button onclick="status('${x.serial}')">Save</button>
+</td>
+</tr>`
+).join('');
+
+}catch(e){
+alert(e.message);
+}
+}
+
+// PHOTO MANAGER
+
+async function loadPhotos(){
+let box=document.getElementById('photolist');
+let msg=document.getElementById('photomsg');
+
+try{
+msg.textContent='Loading…';
+
+let a=await api('admin/photos');
+
+box.innerHTML=a.map(x=>
+`<div class="photo">
+<img src="${esc(x.url)}" alt="">
+<small>${esc(x.name)}<br>${Math.ceil(x.size/1024)} KB</small>
+<button class="danger" onclick="deletePhoto('${esc(x.name)}')">DELETE</button>
+</div>`
+).join('')||'<p>No image files found in assets/.</p>';
+
+msg.textContent=a.length+' image(s) in assets/.';
+
+}catch(e){
+msg.textContent='Photo list error: '+e.message;
+}
+}
+
+async function uploadPhoto(){
+
+let f=document.getElementById('photoFile').files[0];
+let m=document.getElementById('photomsg');
+
+if(!f){
+m.textContent='আগতে ছবি বাছনি কৰক।';
+return;
+}
+
+if(f.size>5*1024*1024){
+m.textContent='ছবিখন 5 MB-তকৈ সৰু হ’ব লাগিব।';
+return;
+}
+
+try{
+
+m.textContent='Uploading…';
+
+let data=await new Promise((ok,no)=>{
+let r=new FileReader();
+r.onload=()=>ok(String(r.result).split(',')[1]);
+r.onerror=no;
+r.readAsDataURL(f);
+});
+
+let x=await api('admin/photo',{
+method:'POST',
+body:JSON.stringify({
+filename:f.name,
+contentType:f.type,
+content:data
+})
+});
+
+m.textContent=(x.replaced?'Replaced: ':'Uploaded: ')+
+x.name+'. GitHub commit created; Pages deployment may take a few minutes.';
+
+document.getElementById('photoFile').value='';
+
+await loadPhotos();
+
+}catch(e){
+m.textContent='Upload failed: '+e.message;
+}
+}
+
+async function deletePhoto(n){
+
+if(!confirm('Delete '+n+'?'))return;
+
+try{
+
+await api('admin/photo',{
+method:'DELETE',
+body:JSON.stringify({filename:n})
+});
+
+document.getElementById('photomsg').textContent='Deleted '+n;
+
+await loadPhotos();
+
+}catch(e){
+alert(e.message);
+}
+}
+
+// CERTIFICATE GENERATION
+
+async function generate(){
+
+try{
+
+let d=await api('admin/generate',{
+method:'POST',
+body:JSON.stringify({
+productId:+document.getElementById('prod').value
+})
+});
+
+let link=location.origin+'/verify.html?id='+d.serial;
+
+document.getElementById('newcard').innerHTML=
+`<div class="msg">
+<h3>New card generated: ${esc(d.serial)}</h3>
+<p>Verification URL:
+<a href="/?id=${encodeURIComponent(d.serial)}">${esc(link)}</a>
+</p>
+<button onclick="printCard('${d.serial}')">PRINT CARD</button>
+</div>`;
+
+await load();
+
+}catch(e){
+alert(e.message);
+}
+}
+
+function printCard(s){
+printCards([s]);
+}
+
+function printAvailable(){
+
+let a=cards.filter(x=>x.status==='available').map(x=>x.serial);
+
+if(!a.length){
+alert('No available cards');
+return;
+}
+
+if(confirm('Print '+a.length+' available cards?')){
+printCards(a);
+}
+}
+
+function printCards(serials){
+
+let w=window.open('','_blank');
+
+if(!w){
+alert('Allow pop-ups');
+return;
+}
+
+let h=serials.map((s,i)=>
+`<div class="card">
+<div>
+<b class="gold">JGNEST®</b>
+<div class="small">CERTIFICATE OF AUTHENTICITY</div>
+</div>
+<div>
+<b>SILVER FLUORITE LOCKET</b>
+<div class="small">JGNEST PRODUCT AUTHENTICITY CERTIFICATE</div>
+</div>
+<div class="bottom">
+<div>
+<b>${s}</b>
+<div class="small">Scan to verify</div>
+</div>
+<div id="qr${i}" class="qr"></div>
+</div>
+</div>`
+).join('');
+
+w.document.write(`
+<html>
+<head>
+<title>JGNEST Cards</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+<style>
+@page{size:A4;margin:10mm}
+body{margin:0;font-family:Arial}
+.sheet{display:grid;grid-template-columns:repeat(2,85.6mm);grid-auto-rows:54mm;gap:5mm;justify-content:center}
+.card{width:85.6mm;height:54mm;box-sizing:border-box;padding:4mm;background:#071526;color:white;border:1mm solid #c9a65e;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid}
+.gold{color:#d7b56d}
+.small{font-size:7pt;margin-top:2mm}
+.bottom{display:flex;justify-content:space-between;align-items:end}
+.qr{background:white;padding:2mm;width:20mm;height:20mm}
+.qr img{width:100%;height:100%}
+@media print{.card{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="sheet">${h}</div>
+<script>
+let ids=${JSON.stringify(serials)};
+ids.forEach((s,i)=>new QRCode(
+document.getElementById('qr'+i),
+{
+text:location.origin+'/verify.html?id='+s,
+width:76,
+height:76
+}
+));
+setTimeout(()=>window.print(),1200);
+<\/script>
+</body>
+</html>
+`);
+
+w.document.close();
+}
+
+// PRODUCTS
+
+async function addProduct(){
+
+try{
+
+await api('admin/products',{
+method:'POST',
+body:JSON.stringify({
+name:document.getElementById('pname').value,
+price:document.getElementById('pprice').value,
+description:document.getElementById('pdesc').value
+})
+});
+
+document.getElementById('pname').value='';
+
+await load();
+
+}catch(e){
+alert(e.message);
+}
+}
+
+// CERTIFICATE STATUS
+
+async function status(s){
+
+try{
+
+await api('admin/card/'+s,{
+method:'POST',
+body:JSON.stringify({
+status:document.getElementById('s-'+s).value
+})
+});
+
+await load();
+
+}catch(e){
+alert(e.message);
+}
+}
+
+// CSV EXPORT
+
+function csv(){
+
+let a=[
+['Serial','Product','Status'],
+...cards.map(x=>[x.serial,x.product_name,x.status])
+];
+
+let b=new Blob([
+a.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n')
+],{type:'text/csv'});
+
+let u=URL.createObjectURL(b);
+let a1=document.createElement('a');
+
+a1.href=u;
+a1.download='JGNEST-certificates.csv';
+a1.click();
+}
+
+// CHECK EXISTING ADMIN SESSION
+
+api('admin/me').then(()=>{
+document.getElementById('login').classList.add('hidden');
+document.getElementById('app').classList.remove('hidden');
+load();
+loadPhotos();
+}).catch(()=>{});
+
+</script>
+</body>
+</html>
