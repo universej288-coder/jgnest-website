@@ -1,3 +1,7 @@
 name = "jgnest"
 compatibility_date = "2026-12-16"
 pages_build_output_dir = "."
+[[d1_databases]]
+binding = "DB"
+database_name = "jgnest-db"
+database_id = "f9e36229-4b71-44de-a34a-3906548f5604"
